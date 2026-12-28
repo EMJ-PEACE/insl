@@ -235,7 +235,7 @@
       </div>
       <span class="count">6 PROGRAMS</span>
     </div>
-    
+
     <article class="program-card" id="program-1">
       <div class="card-heading">
         <div>
@@ -252,57 +252,46 @@
 ./program1</code></pre>
       <div class="block-heading code-heading">
         <span>Source code</span>
-        
       </div>
       <pre class="code-block" id="code-1"><code>#include &lt;stdio.h&gt;
-#include &lt;stdlib.h&gt;
 #include &lt;omp.h&gt;
 
 int main() {
-    int n;
-
-    printf(&quot;Enter the size of the matrix/vector (n): &quot;);
+    int n, i, j;
+    printf(&quot;Enter size n: &quot;);
     scanf(&quot;%d&quot;, &amp;n);
 
-    double **A = malloc(n * sizeof(double *));
-    double *x = malloc(n * sizeof(double));
-    double *y = malloc(n * sizeof(double));
+    double A[n][n], x[n], y[n];
 
-    printf(&quot;Enter elements of matrix A (%d x %d):\n&quot;, n, n);
-    for (int i = 0; i &lt; n; i++) {
-        A[i] = malloc(n * sizeof(double));
-        for (int j = 0; j &lt; n; j++) scanf(&quot;%lf&quot;, &amp;A[i][j]);
-    }
+    printf(&quot;Enter matrix A:\n&quot;);
+    for (i = 0; i &lt; n; i++)
+        for (j = 0; j &lt; n; j++)
+            scanf(&quot;%lf&quot;, &amp;A[i][j]);
 
-    printf(&quot;Enter elements of vector x (%d elements):\n&quot;, n);
-    for (int i = 0; i &lt; n; i++) scanf(&quot;%lf&quot;, &amp;x[i]);
+    printf(&quot;Enter vector x:\n&quot;);
+    for (i = 0; i &lt; n; i++)
+        scanf(&quot;%lf&quot;, &amp;x[i]);
 
-    #pragma omp parallel for
-    for (int i = 0; i &lt; n; i++) {
+    #pragma omp parallel for private(j)
+    for (i = 0; i &lt; n; i++) {
         y[i] = 0;
-        for (int j = 0; j &lt; n; j++) y[i] += A[i][j] * x[j];
+        for (j = 0; j &lt; n; j++)
+            y[i] += A[i][j] * x[j];
     }
 
-    printf(&quot;Result vector y = A * x:\n&quot;);
-    for (int i = 0; i &lt; n; i++) printf(&quot;%lf &quot;, y[i]);
+    printf(&quot;Result y = A * x:\n&quot;);
+    for (i = 0; i &lt; n; i++)
+        printf(&quot;%.2lf &quot;, y[i]);
     printf(&quot;\n&quot;);
-
-    for (int i = 0; i &lt; n; i++) free(A[i]);
-
-    free(A);
-    free(x);
-    free(y);
-
     return 0;
 }</code></pre>
     </article>
-    
 
     <article class="program-card" id="program-2">
       <div class="card-heading">
         <div>
           <span class="program-number">PROGRAM 02</span>
-          <h3>Bill Calculation Using OpenMP Reduction</h3>
+          <h3>Supermarket Billing Using OpenMP Reduction</h3>
         </div>
         <span class="tag">OpenMP</span>
       </div>
@@ -314,48 +303,39 @@ int main() {
 ./program2</code></pre>
       <div class="block-heading code-heading">
         <span>Source code</span>
-        
       </div>
       <pre class="code-block" id="code-2"><code>#include &lt;stdio.h&gt;
 #include &lt;omp.h&gt;
 
 int main() {
-    double clothing[] = {1200.5, 799.0, 450.0};
-    double gaming[] = {3000.0, 1500.0};
-    double grocery[] = {250.5, 130.75, 90.0, 60.25};
+    double clothing[]   = {1200.5, 799.0, 450.0};
+    double gaming[]     = {3000.0, 1500.0};
+    double grocery[]    = {250.5, 130.75, 90.0, 60.25};
     double stationary[] = {45.5, 99.0};
-
-    int n_clothing = sizeof(clothing) / sizeof(clothing[0]);
-    int n_gaming = sizeof(gaming) / sizeof(gaming[0]);
-    int n_grocery = sizeof(grocery) / sizeof(grocery[0]);
-    int n_stationary = sizeof(stationary) / sizeof(stationary[0]);
-
-    double total = 0;
+    double total = 0.0;
 
     #pragma omp parallel for reduction(+:total)
-    for (int i = 0; i &lt; n_clothing; i++) total += clothing[i];
+    for (int i = 0; i &lt; 3; i++) total += clothing[i];
 
     #pragma omp parallel for reduction(+:total)
-    for (int i = 0; i &lt; n_gaming; i++) total += gaming[i];
+    for (int i = 0; i &lt; 2; i++) total += gaming[i];
 
     #pragma omp parallel for reduction(+:total)
-    for (int i = 0; i &lt; n_grocery; i++) total += grocery[i];
+    for (int i = 0; i &lt; 4; i++) total += grocery[i];
 
     #pragma omp parallel for reduction(+:total)
-    for (int i = 0; i &lt; n_stationary; i++) total += stationary[i];
+    for (int i = 0; i &lt; 2; i++) total += stationary[i];
 
-    printf(&quot;Final Bill Amount: %.2lf\n&quot;, total);
-
+    printf(&quot;Final Bill Amount: Rs. %.2lf\n&quot;, total);
     return 0;
 }</code></pre>
     </article>
-    
 
     <article class="program-card" id="program-3">
       <div class="card-heading">
         <div>
           <span class="program-number">PROGRAM 03</span>
-          <h3>Calculation of Pi Using OpenMP Sections</h3>
+          <h3>Value of Pi Using OpenMP Parallel Sections</h3>
         </div>
         <span class="tag">OpenMP</span>
       </div>
@@ -367,56 +347,42 @@ int main() {
 ./program3</code></pre>
       <div class="block-heading code-heading">
         <span>Source code</span>
-        
       </div>
       <pre class="code-block" id="code-3"><code>#include &lt;stdio.h&gt;
 #include &lt;omp.h&gt;
 
 int main() {
-    long num_steps = 100000000;
-    double step = 1.0 / num_steps;
-
-    double sum1 = 0, sum2 = 0;
-    double pi;
-
+    long n = 100000000;
+    double step = 1.0 / n, sum1 = 0.0, sum2 = 0.0;
     double start = omp_get_wtime();
 
     #pragma omp parallel sections
     {
         #pragma omp section
-        {
-            for (long i = 0; i &lt; num_steps / 2; i++) {
-                double x = (i + 0.5) * step;
-                sum1 += 4.0 / (1.0 + x * x);
-            }
+        for (long i = 0; i &lt; n / 2; i++) {
+            double x = (i + 0.5) * step;
+            sum1 += 4.0 / (1.0 + x * x);
         }
 
         #pragma omp section
-        {
-            for (long i = num_steps / 2; i &lt; num_steps; i++) {
-                double x = (i + 0.5) * step;
-                sum2 += 4.0 / (1.0 + x * x);
-            }
+        for (long i = n / 2; i &lt; n; i++) {
+            double x = (i + 0.5) * step;
+            sum2 += 4.0 / (1.0 + x * x);
         }
     }
 
-    pi = step * (sum1 + sum2);
-
-    double end = omp_get_wtime();
-
+    double pi = step * (sum1 + sum2);
     printf(&quot;Computed Pi = %.15f\n&quot;, pi);
-    printf(&quot;Execution Time = %f seconds\n&quot;, end - start);
-
+    printf(&quot;Time = %f sec\n&quot;, omp_get_wtime() - start);
     return 0;
 }</code></pre>
     </article>
-    
 
     <article class="program-card" id="program-4">
       <div class="card-heading">
         <div>
           <span class="program-number">PROGRAM 04</span>
-          <h3>Fibonacci Series Using OpenMP Barrier</h3>
+          <h3>Fibonacci Series Using OpenMP Sections &amp; Sync</h3>
         </div>
         <span class="tag">OpenMP</span>
       </div>
@@ -428,54 +394,48 @@ int main() {
 ./program4</code></pre>
       <div class="block-heading code-heading">
         <span>Source code</span>
-        
       </div>
       <pre class="code-block" id="code-4"><code>#include &lt;stdio.h&gt;
 #include &lt;omp.h&gt;
 
-#define MAX 100
-
 int main() {
-    int n;
-    int fib[MAX];
-
-    printf(&quot;Enter the number of terms in Fibonacci Series: &quot;);
+    int n, fib[100], ready = 0;
+    printf(&quot;Enter number of terms: &quot;);
     scanf(&quot;%d&quot;, &amp;n);
 
-    if (n &lt;= 0 || n &gt; MAX) {
-        printf(&quot;Invalid input. Please enter a number between 1 and %d.\n&quot;, MAX);
-        return 1;
-    }
-
-    #pragma omp parallel num_threads(2)
+    #pragma omp parallel sections shared(fib, n, ready)
     {
-        if (omp_get_thread_num() == 0) {
+        #pragma omp section
+        {
             fib[0] = 0;
-            if (n &gt; 1) fib[1] = 1;
-
+            fib[1] = 1;
             for (int i = 2; i &lt; n; i++)
                 fib[i] = fib[i - 1] + fib[i - 2];
+            ready = 1;
+            #pragma omp flush(fib, ready)
         }
 
-        #pragma omp barrier
-
-        if (omp_get_thread_num() == 1) {
+        #pragma omp section
+        {
+            while (!ready) {
+                #pragma omp flush(ready)
+            }
+            #pragma omp flush(fib)
             printf(&quot;Fibonacci Series:\n&quot;);
-            for (int i = 0; i &lt; n; i++) printf(&quot;%d &quot;, fib[i]);
+            for (int i = 0; i &lt; n; i++)
+                printf(&quot;%d &quot;, fib[i]);
             printf(&quot;\n&quot;);
         }
     }
-
     return 0;
 }</code></pre>
     </article>
-    
 
     <article class="program-card" id="program-5">
       <div class="card-heading">
         <div>
           <span class="program-number">PROGRAM 05</span>
-          <h3>Gold Medalist — Highest CGPA Using OpenMP</h3>
+          <h3>Student with Highest CGPA Using OpenMP Critical</h3>
         </div>
         <span class="tag">OpenMP</span>
       </div>
@@ -487,57 +447,34 @@ int main() {
 ./program5</code></pre>
       <div class="block-heading code-heading">
         <span>Source code</span>
-        
       </div>
       <pre class="code-block" id="code-5"><code>#include &lt;stdio.h&gt;
 #include &lt;omp.h&gt;
 
-#define MAX 100
-
-struct Student {
-    char name[50];
-    float cgpa;
-};
-
 int main() {
-    int n;
-    struct Student students[MAX];
+    int n, top = 0;
+    char name[100][50];
+    float cgpa[100];
 
     printf(&quot;Enter number of students: &quot;);
     scanf(&quot;%d&quot;, &amp;n);
 
-    if (n &lt;= 0 || n &gt; MAX) {
-        printf(&quot;Invalid number of students.\n&quot;);
-        return 1;
-    }
-
     for (int i = 0; i &lt; n; i++) {
         printf(&quot;Enter name and CGPA of student %d: &quot;, i + 1);
-        scanf(&quot;%49s %f&quot;, students[i].name, &amp;students[i].cgpa);
+        scanf(&quot;%s %f&quot;, name[i], &amp;cgpa[i]);
     }
-
-    float maxCGPA = -1;
-    int maxIndex = -1;
 
     #pragma omp parallel for
-    for (int i = 0; i &lt; n; i++) {
+    for (int i = 1; i &lt; n; i++) {
         #pragma omp critical
-        {
-            if (maxIndex == -1 || students[i].cgpa &gt; maxCGPA ||
-                (students[i].cgpa == maxCGPA &amp;&amp; i &lt; maxIndex)) {
-                maxCGPA = students[i].cgpa;
-                maxIndex = i;
-            }
-        }
+        if (cgpa[i] &gt; cgpa[top])
+            top = i;
     }
 
-    printf(&quot;\n Gold Medalist: %s with CGPA %.2f\n&quot;,
-           students[maxIndex].name, students[maxIndex].cgpa);
-
+    printf(&quot;Gold Medalist: %s (CGPA: %.2f)\n&quot;, name[top], cgpa[top]);
     return 0;
 }</code></pre>
     </article>
-    
 
     <article class="program-card" id="program-6">
       <div class="card-heading">
@@ -555,93 +492,48 @@ int main() {
 ./program6</code></pre>
       <div class="block-heading code-heading">
         <span>Source code</span>
-        
       </div>
       <pre class="code-block" id="code-6"><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
 #include &lt;omp.h&gt;
 
-float** allocateMatrix(int n) {
-    float **a = malloc(n * sizeof(float *));
-    for (int i = 0; i &lt; n; i++) a[i] = malloc(n * sizeof(float));
-    return a;
-}
-
-void fillMatrix(float **a, int n) {
-    for (int i = 0; i &lt; n; i++)
-        for (int j = 0; j &lt; n; j++)
-            a[i][j] = rand() % 10;
-}
-
-void sequentialMultiply(float **A, float **B, float **C, int n) {
-    for (int i = 0; i &lt; n; i++) {
-        for (int j = 0; j &lt; n; j++) {
-            C[i][j] = 0;
-            for (int k = 0; k &lt; n; k++)
-                C[i][j] += A[i][k] * B[k][j];
-        }
-    }
-}
-
-void parallelMultiply(float **A, float **B, float **C, int n) {
-    #pragma omp parallel for collapse(2)
-    for (int i = 0; i &lt; n; i++) {
-        for (int j = 0; j &lt; n; j++) {
-            C[i][j] = 0;
-            for (int k = 0; k &lt; n; k++)
-                C[i][j] += A[i][k] * B[k][j];
-        }
-    }
-}
-
-void freeMatrix(float **a, int n) {
-    for (int i = 0; i &lt; n; i++) free(a[i]);
-    free(a);
-}
+static float A[3000][3000], B[3000][3000], C[3000][3000];
 
 int main() {
     int n;
-
-    printf(&quot;Enter matrix size (1000, 2000, 3000): &quot;);
+    printf(&quot;Enter matrix size (e.g. 500, 1000, 2000): &quot;);
     scanf(&quot;%d&quot;, &amp;n);
 
-    if (n &lt;= 0 || n &gt; 3000) {
-        printf(&quot;Invalid matrix size.\n&quot;);
-        return 1;
-    }
+    for (int i = 0; i &lt; n; i++)
+        for (int j = 0; j &lt; n; j++) {
+            A[i][j] = rand() % 10;
+            B[i][j] = rand() % 10;
+        }
 
-    float **A = allocateMatrix(n);
-    float **B = allocateMatrix(n);
+    // Sequential
+    double start = omp_get_wtime();
+    for (int i = 0; i &lt; n; i++)
+        for (int j = 0; j &lt; n; j++) {
+            C[i][j] = 0;
+            for (int k = 0; k &lt; n; k++)
+                C[i][j] += A[i][k] * B[k][j];
+        }
+    printf(&quot;Sequential Time: %.4f sec\n&quot;, omp_get_wtime() - start);
 
-    float **C_seq = allocateMatrix(n);
-    float **C_par = allocateMatrix(n);
-
-    fillMatrix(A, n);
-    fillMatrix(B, n);
-
-    double start, end;
-
+    // Parallel
     start = omp_get_wtime();
-    sequentialMultiply(A, B, C_seq, n);
-    end = omp_get_wtime();
-
-    printf(&quot;Sequential Time: %.4f seconds\n&quot;, end - start);
-
-    start = omp_get_wtime();
-    parallelMultiply(A, B, C_par, n);
-    end = omp_get_wtime();
-
-    printf(&quot;Parallel Time (OpenMP): %.4f seconds\n&quot;, end - start);
-
-    freeMatrix(A, n);
-    freeMatrix(B, n);
-    freeMatrix(C_seq, n);
-    freeMatrix(C_par, n);
-
+    #pragma omp parallel for collapse(2)
+    for (int i = 0; i &lt; n; i++)
+        for (int j = 0; j &lt; n; j++) {
+            C[i][j] = 0;
+            for (int k = 0; k &lt; n; k++)
+                C[i][j] += A[i][k] * B[k][j];
+        }
+    printf(&quot;Parallel Time: %.4f sec\n&quot;, omp_get_wtime() - start);
     return 0;
 }</code></pre>
     </article>
-    
+
   </section>
 
   <section class="section" id="mpi">
@@ -652,12 +544,12 @@ int main() {
       </div>
       <span class="count">3 PROGRAMS</span>
     </div>
-    
+
     <article class="program-card" id="program-7">
       <div class="card-heading">
         <div>
           <span class="program-number">PROGRAM 07</span>
-          <h3>Blocking and Non-Blocking Communication Using MPI</h3>
+          <h3>Mango Picking Robots Using MPI Reduce</h3>
         </div>
         <span class="tag">MPI</span>
       </div>
@@ -666,69 +558,37 @@ int main() {
         <button class="copy-btn primary" type="button" data-copy-program="7">Copy Program + Commands</button>
       </div>
       <pre class="command-block" id="commands-7"><code>mpicc program7.c -o program7
-mpirun -np 2 ./program7</code></pre>
+mpirun -np 4 ./program7</code></pre>
       <div class="block-heading code-heading">
         <span>Source code</span>
-        
       </div>
       <pre class="code-block" id="code-7"><code>#include &lt;stdio.h&gt;
 #include &lt;mpi.h&gt;
 
 int main(int argc, char *argv[]) {
-    int rank, size;
-    int data_send = 100;
-    int data_recv;
-
-    MPI_Request request;
-    MPI_Status status;
+    int rank, mangoes, total = 0;
 
     MPI_Init(&amp;argc, &amp;argv);
-
     MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
-    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
 
-    if (size &lt; 2) {
-        if (rank == 0)
-            printf(&quot;Run the program with at least 2 processes.\n&quot;);
+    mangoes = (rank + 1) * 10;
+    printf(&quot;Robot %d picked %d mangoes\n&quot;, rank, mangoes);
 
-        MPI_Finalize();
-        return 0;
-    }
+    MPI_Reduce(&amp;mangoes, &amp;total, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
 
-    if (rank == 0) {
-        printf(&quot;[Blocking] Process 0 sending data: %d\n&quot;, data_send);
-        MPI_Send(&amp;data_send, 1, MPI_INT, 1, 0, MPI_COMM_WORLD);
-    }
-    else if (rank == 1) {
-        MPI_Recv(&amp;data_recv, 1, MPI_INT, 0, 0, MPI_COMM_WORLD, &amp;status);
-        printf(&quot;[Blocking] Process 1 received data: %d\n&quot;, data_recv);
-    }
-
-    MPI_Barrier(MPI_COMM_WORLD);
-
-    if (rank == 0) {
-        data_send = 200;
-        printf(&quot;[Non-Blocking] Process 0 initiating send: %d\n&quot;, data_send);
-        MPI_Isend(&amp;data_send, 1, MPI_INT, 1, 1, MPI_COMM_WORLD, &amp;request);
-        MPI_Wait(&amp;request, &amp;status);
-    }
-    else if (rank == 1) {
-        MPI_Irecv(&amp;data_recv, 1, MPI_INT, 0, 1, MPI_COMM_WORLD, &amp;request);
-        MPI_Wait(&amp;request, &amp;status);
-        printf(&quot;[Non-Blocking] Process 1 received data: %d\n&quot;, data_recv);
-    }
+    if (rank == 0)
+        printf(&quot;Total mangoes picked = %d\n&quot;, total);
 
     MPI_Finalize();
     return 0;
 }</code></pre>
     </article>
-    
 
     <article class="program-card" id="program-8">
       <div class="card-heading">
         <div>
           <span class="program-number">PROGRAM 08</span>
-          <h3>MPI Broadcast, Scatter, Gather and Reduce</h3>
+          <h3>Blocking and Non-Blocking Send/Receive Using MPI</h3>
         </div>
         <span class="tag">MPI</span>
       </div>
@@ -737,75 +597,53 @@ int main(int argc, char *argv[]) {
         <button class="copy-btn primary" type="button" data-copy-program="8">Copy Program + Commands</button>
       </div>
       <pre class="command-block" id="commands-8"><code>mpicc program8.c -o program8
-mpirun -np 4 ./program8</code></pre>
+mpirun -np 2 ./program8</code></pre>
       <div class="block-heading code-heading">
         <span>Source code</span>
-        
       </div>
       <pre class="code-block" id="code-8"><code>#include &lt;stdio.h&gt;
 #include &lt;mpi.h&gt;
 
 int main(int argc, char *argv[]) {
-    int rank, size;
-
-    int numbers[4] = {10, 20, 30, 40};
-
-    int recv_num;
-    int doubled;
-    int gathered[4];
-    int total_sum;
+    int rank, send_val = 100, recv_val;
+    MPI_Request req;
 
     MPI_Init(&amp;argc, &amp;argv);
-
     MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
-    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
 
-    if (size != 4) {
-        if (rank == 0)
-            printf(&quot;Please run this with exactly 4 processes.\n&quot;);
-        MPI_Finalize();
-        return 1;
-    }
-
-    int broadcast_value = 100;
-
-    MPI_Bcast(&amp;broadcast_value, 1, MPI_INT, 0, MPI_COMM_WORLD);
-
-    printf(&quot;Process %d received broadcast value: %d\n&quot;, rank, broadcast_value);
-
-    MPI_Scatter(numbers, 1, MPI_INT, &amp;recv_num, 1, MPI_INT, 0, MPI_COMM_WORLD);
-
-    printf(&quot;Process %d received number: %d\n&quot;, rank, recv_num);
-
-    doubled = recv_num * 2;
-
-    MPI_Gather(&amp;doubled, 1, MPI_INT, gathered, 1, MPI_INT, 0, MPI_COMM_WORLD);
-
-    MPI_Reduce(&amp;doubled, &amp;total_sum, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
-
+    // 1. Blocking
     if (rank == 0) {
-        printf(&quot;Root gathered doubled numbers: &quot;);
-        for (int i = 0; i &lt; 4; i++) printf(&quot;%d &quot;, gathered[i]);
-        printf(&quot;\n&quot;);
-        printf(&quot;Total sum of doubled numbers: %d\n&quot;, total_sum);
+        MPI_Send(&amp;send_val, 1, MPI_INT, 1, 0, MPI_COMM_WORLD);
+        printf(&quot;Blocking sent: %d\n&quot;, send_val);
+    } else if (rank == 1) {
+        MPI_Recv(&amp;recv_val, 1, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        printf(&quot;Blocking received: %d\n&quot;, recv_val);
     }
 
-    MPI_Bcast(&amp;total_sum, 1, MPI_INT, 0, MPI_COMM_WORLD);
+    MPI_Barrier(MPI_COMM_WORLD);
 
-    printf(&quot;Process %d sees total sum as: %d\n&quot;, rank, total_sum);
+    // 2. Non-Blocking
+    if (rank == 0) {
+        send_val = 200;
+        MPI_Isend(&amp;send_val, 1, MPI_INT, 1, 1, MPI_COMM_WORLD, &amp;req);
+        MPI_Wait(&amp;req, MPI_STATUS_IGNORE);
+        printf(&quot;Non-blocking sent: %d\n&quot;, send_val);
+    } else if (rank == 1) {
+        MPI_Irecv(&amp;recv_val, 1, MPI_INT, 0, 1, MPI_COMM_WORLD, &amp;req);
+        MPI_Wait(&amp;req, MPI_STATUS_IGNORE);
+        printf(&quot;Non-blocking received: %d\n&quot;, recv_val);
+    }
 
     MPI_Finalize();
-
     return 0;
 }</code></pre>
     </article>
-    
 
     <article class="program-card" id="program-9">
       <div class="card-heading">
         <div>
           <span class="program-number">PROGRAM 09</span>
-          <h3>MPI Squaring Numbers and Finding Sum of Squares</h3>
+          <h3>MPI Collective Communications (Bcast, Scatter, Gather, Reduce)</h3>
         </div>
         <span class="tag">MPI</span>
       </div>
@@ -817,55 +655,38 @@ int main(int argc, char *argv[]) {
 mpirun -np 4 ./program9</code></pre>
       <div class="block-heading code-heading">
         <span>Source code</span>
-        
       </div>
       <pre class="code-block" id="code-9"><code>#include &lt;stdio.h&gt;
 #include &lt;mpi.h&gt;
 
 int main(int argc, char *argv[]) {
-    int rank, size;
-
-    int n = 4;
-    int data[4] = {1, 2, 3, 4};
-
-    int recv;
-    int squared;
-    int gathered[4];
-    int total_sum;
+    int rank, n = 4;
+    int data[4] = {1, 2, 3, 4}, gathered[4];
+    int recv, sq, sum;
 
     MPI_Init(&amp;argc, &amp;argv);
-
     MPI_Comm_rank(MPI_COMM_WORLD, &amp;rank);
-    MPI_Comm_size(MPI_COMM_WORLD, &amp;size);
-
-    if (size != n) {
-        if (rank == 0) printf(&quot;Run with exactly %d processes.\n&quot;, n);
-        MPI_Finalize();
-        return 0;
-    }
 
     MPI_Bcast(&amp;n, 1, MPI_INT, 0, MPI_COMM_WORLD);
-
     MPI_Scatter(data, 1, MPI_INT, &amp;recv, 1, MPI_INT, 0, MPI_COMM_WORLD);
 
-    squared = recv * recv;
+    sq = recv * recv;
 
-    MPI_Gather(&amp;squared, 1, MPI_INT, gathered, 1, MPI_INT, 0, MPI_COMM_WORLD);
-
-    MPI_Reduce(&amp;squared, &amp;total_sum, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+    MPI_Gather(&amp;sq, 1, MPI_INT, gathered, 1, MPI_INT, 0, MPI_COMM_WORLD);
+    MPI_Reduce(&amp;sq, &amp;sum, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
 
     if (rank == 0) {
         printf(&quot;Squared values: &quot;);
-        for (int i = 0; i &lt; n; i++) printf(&quot;%d &quot;, gathered[i]);
-        printf(&quot;\nSum of squares = %d\n&quot;, total_sum);
+        for (int i = 0; i &lt; n; i++)
+            printf(&quot;%d &quot;, gathered[i]);
+        printf(&quot;\nSum of squares = %d\n&quot;, sum);
     }
 
     MPI_Finalize();
-
     return 0;
 }</code></pre>
     </article>
-    
+
   </section>
 </main>
 
@@ -905,7 +726,7 @@ int main(int argc, char *argv[]) {
       const number = button.dataset.copyProgram;
       const commands = document.getElementById("commands-" + number).innerText;
       const code = document.getElementById("code-" + number).innerText;
-      copyText(commands + "\\n\\n" + code);
+      copyText(commands + "\n\n" + code);
     });
   });
 </script>
